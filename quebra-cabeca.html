@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Óbidos - Mini Jogos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <img src="img/logo.png" alt="Logo Óbidos PA">
+            <span>ÓBIDOS PA</span>
+        </div>
+        <ul>
+            <li><a href="index.html">Início</a></li>
+            <li><a href="mapa.html">Mapa de Óbidos</a></li>
+            <li><a href="historias.html">Mapa de Histórias</a></li>
+            <li><a href="cultural.html">Mapa Cultural</a></li>
+            <li><a href="livros.html">Mapa de Livros</a></li>
+            <li><a href="jogos.html" class="ativo">Mini Jogos</a></li>
+            <li><a href="https://form.jotform.com/263365663132053" style="background: red;">Avaliação do Site</a></li>
+        </ul>
+    </nav>
+
+    <div class="wrapper">
+        <main>
+            <header class="banner">
+                <img src="img/banner.jpg" alt="Banner Portal Óbidos">
+            </header>
+
+<!-- SEÇÃO: QUEBRA-CABEÇA DESLIZANTE 4x4 -->
+<section class="card-secao">
+    <div class="cabecalho-jogo">
+        <h2 class="titulo-secao" style="margin-bottom: 0;">Quebra-Cabeça: Paisagens de Óbidos</h2>
+        <div class="controles-puzzle">
+            <span class="contador-movimentos">Movimentos: <strong id="qtd-movimentos">0</strong></span>
+            <button onclick="iniciarPuzzle()" class="btn-secundario">Embaralhar</button>
+        </div>
+    </div>
+    <p class="subtitulo-jogo">Clique nas peças ao lado do espaço vazio para deslizá-las até recompor a imagem completa.</p>
+
+    <div class="area-puzzle">
+        <!-- Tabuleiro 4x4 gerado via JS -->
+        <div id="tabuleiro-puzzle" class="tabuleiro-puzzle"></div>
+
+        <!-- Miniatura de referência para ajudar o jogador -->
+        <div class="referencia-puzzle">
+            <h3>Imagem Original</h3>
+            <img id="img-referencia" src="img/banner.jpg" alt="Imagem de referência do quebra-cabeça">
+            <label class="opcao-numeros">
+                <input type="checkbox" id="mostrar-numeros" onchange="alternarNumeros()" checked>
+                Mostrar numeração nas peças
+            </label>
+        </div>
+    </div>
+</section>
+
+<!-- Pop-up de Vitória do Quebra-Cabeça -->
+<div id="modal-vitoria-puzzle" class="modal-overlay">
+    <div class="modal-box">
+        <div class="icone-trofeu">🎉</div>
+        <h2>Parabéns!</h2>
+        <p>Você montou a imagem completa em <strong id="movimentos-finais">0</strong> movimentos!</p>
+        <button onclick="fecharModalPuzzle()" class="btn-primario">Jogar Novamente</button>
+    </div>
+</div>
+       
+        </main>
+
+        <footer class="rodape">
+            <p>&copy; 2026 - Todos os direitos reservados a @Allison Santos e @Marcela Queiroz.</p>
+        </footer>
+    </div>
+</body>
+</html>
