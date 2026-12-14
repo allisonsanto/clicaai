@@ -189,3 +189,133 @@ start().catch(err => {
   console.error('Erro crítico ao iniciar servidor:', err);
   process.exit(1);
 });
+
+// === LÓGICA DO QUEBRA-CABEÇA DESLIZANTE (15 PEÇAS - 4x4) ===
+const IMAGEM_PUZZLE = "img/banner.jpg"; // Substitua pela imagem desejada de Óbidos
+const TAMANHO = 4; // Grade 4x4 (15 peças + 1 espaço vazio)
+
+let estadoPuzzle = []; // Valores de 0 a 14 são peças; 15 é o espaço vazio
+let movimentos = 0;
+let jogoConcluido = false;
+
+const tabuleiroEl = document.getElementById('tabuleiro-puzzle');
+const qtdMovimentosEl = document.getElementById('qtd-movimentos');
+const imgReferenciaEl = document.getElementById('img-referencia');
+
+imgReferenciaEl.src = IMAGEM_PUZZLE;
+
+// Retorna os índices vizinhos válidos ao espaço vazio
+function obterVizinhos(indiceVazio) {
+    const vizinhos = [];
+    const linha = Math.floor(indiceVazio / TAMANHO);
+    const coluna = indiceVazio % TAMANHO;
+
+    if (linha > 0) vizinhos.push(indiceVazio - TAMANHO); // Cima
+    if (linha < TAMANHO - 1) vizinhos.push(indiceVazio + TAMANHO); // Baixo
+    if (coluna > 0) vizinhos.push(indiceVazio - 1); // Esquerda
+    if (coluna < TAMANHO - 1) vizinhos.push(indiceVazio + 1); // Direita
+
+    return vizinhos;
+}
+
+// Embaralha realizando movimentos válidos a partir do estado resolvido (garante 100% de solução)
+function iniciarPuzzle() {
+    estadoPuzzle = Array.from({ length: TAMANHO * TAMANHO }, (_, i) => i);
+    movimentos = 0;
+    jogoConcluido = false;
+    qtdMovimentosEl.textContent = movimentos;
+
+    let ultimoVazio = -1;
+    for (let i = 0; i < 160; i++) {
+        const indiceVazio = estadoPuzzle.indexOf(15);
+        const vizinhos = obterVizinhos(indiceVazio).filter(v => v !== ultimoVazio);
+        const escolhido = vizinhos[Math.floor(Math.random() * vizinhos.length)];
+
+        ultimoVazio = indiceVazio;
+        [estadoPuzzle[indiceVazio], estadoPuzzle[escolhido]] = [estadoPuzzle[escolhido], estadoPuzzle[indiceVazio]];
+    }
+
+    renderizarPuzzle();
+}
+
+// Desenha as 15 peças com o recorte exato da imagem de fundo
+function renderizarPuzzle() {
+    tabuleiroEl.innerHTML = '';
+
+    estadoPuzzle.forEach((valorPeca, posicaoAtual) => {
+        if (valorPeca === 15) {
+            const vazio = document.createElement('div');
+            vazio.className = 'peca-vazia';
+            tabuleiroEl.appendChild(vazio);
+            return;
+        }
+
+        const peca = document.createElement('div');
+        peca.className = 'peca-puzzle';
+
+        // Calcula a posição original da peça na imagem 4x4
+        const linhaOriginal = Math.floor(valorPeca / TAMANHO);
+        const colunaOriginal = valorPeca % TAMANHO;
+        const posX = (colunaOriginal * 100) / (TAMANHO - 1);
+        const posY = (linhaOriginal * 100) / (TAMANHO - 1);
+
+        peca.style.backgroundImage = `url('${IMAGEM_PUZZLE}')`;
+        peca.style.backgroundPosition = `${posX}% ${posY}%`;
+
+        const badge = document.createElement('span');
+        badge.className = 'numero-peca';
+        badge.textContent = valorPeca + 1;
+        peca.appendChild(badge);
+
+        peca.onclick = () => moverPeca(posicaoAtual);
+        tabuleiroEl.appendChild(peca);
+    });
+}
+
+function moverPeca(posicaoClicada) {
+    if (jogoConcluido) return;
+
+    const indiceVazio = estadoPuzzle.indexOf(15);
+    const vizinhos = obterVizinhos(indiceVazio);
+
+    if (vizinhos.includes(posicaoClicada)) {
+        [estadoPuzzle[indiceVazio], estadoPuzzle[posicaoClicada]] = [estadoPuzzle[posicaoClicada], estadoPuzzle[indiceVazio]];
+        movimentos++;
+        qtdMovimentosEl.textContent = movimentos;
+        renderizarPuzzle();
+        verificarVitoriaPuzzle();
+    }
+}
+
+function verificarVitoriaPuzzle() {
+    const venceu = estadoPuzzle.every((valor, indice) => valor === indice);
+
+    if (venceu) {
+        jogoConcluido = true;
+        // Completa o último quadrado com o canto final da imagem
+        const vazioEl = tabuleiroEl.querySelector('.peca-vazia');
+        if (vazioEl) {
+            vazioEl.className = 'peca-puzzle';
+            vazioEl.style.backgroundImage = `url('${IMAGEM_PUZZLE}')`;
+            vazioEl.style.backgroundPosition = `100% 100%`;
+        }
+
+        setTimeout(() => {
+            document.getElementById('movimentos-finais').textContent = movimentos;
+            document.getElementById('modal-vitoria-puzzle').classList.add('visivel');
+        }, 350);
+    }
+}
+
+function alternarNumeros() {
+    const mostrar = document.getElementById('mostrar-numeros').checked;
+    tabuleiroEl.classList.toggle('ocultar-numeros', !mostrar);
+}
+
+function fecharModalPuzzle() {
+    document.getElementById('modal-vitoria-puzzle').classList.remove('visivel');
+    iniciarPuzzle();
+}
+
+// Inicia o quebra-cabeça ao carregar a página
+iniciarPuzzle();
