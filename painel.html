@@ -36,23 +36,23 @@
 
     <form id="postForm">
     
-    <label for="titulo">Título da postagem</label>
-    <input type="text" id="titulo" name="titulo" required minlength="3" maxlength="120">
+    <label for="titulo">Título da postagem</label><br>
+    <input type="text" id="titulo" name="titulo" required minlength="3" maxlength="120"><br>
 
-    <label for="conteudo">Conteúdo</label>
-    <textarea id="conteudo" name="conteudo" rows="8" required minlength="10"></textarea>
+    <label for="conteudo">Conteúdo</label><br>
+    <textarea id="conteudo" name="conteudo" rows="8" required minlength="10"></textarea><br>
 
     <!-- ALTERADO: Trocado de 'file' para 'url' -->
-    <label for="imagem">Link da Imagem da postagem (opcional)</label>
-    <input type="url" id="imagem" name="imagem" placeholder="https://exemplo.com/imagem.png">
+    <label for="imagem">Link da Imagem da postagem (opcional)</label><br>
+    <input type="url" id="imagem" name="imagem" placeholder="https://exemplo.com/imagem.png"><br>
 
-    <label for="categoria">Categoria</label>
+    <label for="categoria">Categoria</label><br>
     <select id="categoria" name="categoria" required>
         <option value="">Selecione...</option>
         <option value="historias">Mapa de Histórias</option>
         <option value="cultural">Mapa Cultural</option>
         <option value="livros">Mapa de Livros</option>
-    </select>
+    </select><br>
 
     <button type="submit" style="margin-top:20px;">Publicar</button>
 
