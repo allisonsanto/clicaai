@@ -28,12 +28,11 @@
             <header class="banner">
                 <img src="img/banner.jpg" alt="Banner Portal Óbidos">
             </header>
-        <h1>Histórias de Óbidos</h1>
-        
-        <section class="hero" id="container-postagens">
-            <p style="color: #666;">Carregando histórias...</p>
-        </section>
+            <h1>Histórias de Óbidos</h1>
 
+            <section class="hero" id="container-postagens">
+                <p style="color: #666;">Carregando histórias...</p>
+            </section>
         </main>
 
         <footer class="rodape">
@@ -42,19 +41,117 @@
     </div>
 
     <script>
+        // Alturas visuais das barras (simulando onda sonora estilo o exemplo)
+        const PADRAO_BARRAS = [55, 85, 45, 95, 60, 75, 40, 90, 65, 50, 85, 45, 80, 60, 95, 50, 75, 45, 65, 40];
+
+        function criarPlayerAudioHtml(urlAudio, titulo) {
+            const barrasHtml = PADRAO_BARRAS
+                .map((altura, idx) => `<span class="barra-onda" style="--h: ${altura}%; animation-delay: ${(idx * 0.07).toFixed(2)}s;"></span>`)
+                .join("");
+
+            return `
+                <div class="player-historia-box">
+                    <audio src="${urlAudio}" preload="metadata"></audio>
+                    <button type="button" class="btn-play-historia" aria-label="Ouvir narração de ${titulo}">
+                        <span class="icone-play">▶</span>
+                    </button>
+                    <div class="onda-audio" title="Clique para avançar ou pausar">
+                        ${barrasHtml}
+                    </div>
+                    <span class="tempo-audio">0:00</span>
+                </div>
+            `;
+        }
+
+        function formatarTempo(segundos) {
+            if (!isFinite(segundos) || segundos < 0) return "0:00";
+            const min = Math.floor(segundos / 60);
+            const seg = Math.floor(segundos % 60).toString().padStart(2, "0");
+            return `${min}:${seg}`;
+        }
+
+        function ativarPlayersAudio(container) {
+            const players = container.querySelectorAll(".player-historia-box");
+
+            players.forEach(player => {
+                const audio = player.querySelector("audio");
+                const btn = player.querySelector(".btn-play-historia");
+                const icone = player.querySelector(".icone-play");
+                const tempoEl = player.querySelector(".tempo-audio");
+                const ondaEl = player.querySelector(".onda-audio");
+                const barras = player.querySelectorAll(".barra-onda");
+
+                audio.addEventListener("loadedmetadata", () => {
+                    tempoEl.textContent = formatarTempo(audio.duration);
+                });
+
+                btn.addEventListener("click", () => {
+                    // Pausa outros players abertos antes de tocar este
+                    document.querySelectorAll(".player-historia-box audio").forEach(outroAudio => {
+                        if (outroAudio !== audio && !outroAudio.paused) {
+                            outroAudio.pause();
+                        }
+                    });
+
+                    if (audio.paused) {
+                        audio.play().catch(err => console.error("Erro ao reproduzir áudio:", err));
+                    } else {
+                        audio.pause();
+                    }
+                });
+
+                audio.addEventListener("play", () => {
+                    player.classList.add("tocando");
+                    icone.textContent = "❚❚";
+                    icone.style.fontSize = "0.75rem";
+                });
+
+                audio.addEventListener("pause", () => {
+                    player.classList.remove("tocando");
+                    icone.innerHTML = "&#9654;";
+                    icone.style.fontSize = "0.85rem";
+                });
+
+                audio.addEventListener("ended", () => {
+                    player.classList.remove("tocando");
+                    icone.innerHTML = "&#9654;";
+                    icone.style.fontSize = "0.85rem";
+                    audio.currentTime = 0;
+                    tempoEl.textContent = formatarTempo(audio.duration);
+                });
+
+                audio.addEventListener("timeupdate", () => {
+                    tempoEl.textContent = formatarTempo(audio.currentTime);
+                    if (audio.duration > 0) {
+                        const progresso = audio.currentTime / audio.duration;
+                        const limiteAtivo = Math.floor(progresso * barras.length);
+                        barras.forEach((b, i) => {
+                            b.classList.toggle("ativa", i <= limiteAtivo);
+                        });
+                    }
+                });
+
+                // Permite clicar na onda para pular para aquele trecho do áudio
+                ondaEl.addEventListener("click", (e) => {
+                    if (!audio.duration) return;
+                    const rect = ondaEl.getBoundingClientRect();
+                    const cliqueX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+                    audio.currentTime = (cliqueX / rect.width) * audio.duration;
+                });
+            });
+        }
+
         document.addEventListener("DOMContentLoaded", async () => {
             const container = document.getElementById("container-postagens");
-            
+
             try {
-                // Rota relativa apontando para o servidor do Render
-                const response = await fetch('/api/postagens/historias');
-                
+                const response = await fetch("/api/postagens/historias");
+
                 if (!response.ok) {
                     throw new Error(`Erro na requisição: ${response.status}`);
                 }
 
                 const postagens = await response.json();
-                console.log("Postagens recebidas:", postagens); // Mostra no console o que veio do banco
 
                 if (!postagens || postagens.length === 0) {
                     container.innerHTML = "<p>Nenhuma história cadastrada nesta categoria.</p>";
@@ -63,32 +160,39 @@
 
                 container.innerHTML = "";
 
-     postagens.forEach(post => {
-    const postElement = document.createElement("article");
-    postElement.classList.add("card-post");
+                postagens.forEach(post => {
+                    const postElement = document.createElement("article");
+                    postElement.classList.add("card-post");
 
-    // Verificação adaptada para links externos
-    let imgTag = '';
-    if (post.imagem) {
-        // ALTERADO: O src recebe diretamente o link completo que veio do banco de dados externo
-        imgTag = `<img src="${post.imagem}" alt="${post.titulo}" style="max-width:100%; max-height:400px; object-fit:cover; border-radius:8px; margin-bottom:15px; display:block;">`;
-    }
+                    const tituloText = post.titulo || "Sem título";
+                    const dataText = post.data_criacao
+                        ? new Date(post.data_criacao).toLocaleDateString("pt-BR")
+                        : "Data desconhecida";
+                    const conteudoText = post.conteudo ? post.conteudo.replace(/\n/g, "<br>") : "";
 
-    const tituloText = post.titulo || "Sem título";
-    const dataText = post.data_criacao ? new Date(post.data_criacao).toLocaleDateString('pt-BR') : 'Data desconhecida';
-    const conteudoText = post.conteudo ? post.conteudo.replace(/\n/g, '<br>') : '';
+                    // Aceita `post.audio` (ou `post.url_audio` / `post.audioUrl` caso use outro nome no banco)
+                    const urlAudio = post.audio || post.url_audio || post.audioUrl || "";
+                    const playerHtml = urlAudio ? criarPlayerAudioHtml(urlAudio, tituloText) : "";
 
-    postElement.innerHTML = `
-        <h2>${tituloText}</h2>
-        <small style="color: #666; display:block; margin-bottom:10px;">
-            Publicado em: ${dataText}
-        </small>
-        <p style="line-height: 1.6;">${conteudoText}</p>
-        ${imgTag}
-        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ccc;">
-    `;
-    container.appendChild(postElement);
-});
+                    const imgTag = post.imagem
+                        ? `<img src="${post.imagem}" alt="${tituloText}" style="max-width:100%; max-height:400px; object-fit:cover; border-radius:8px; margin:15px 0; display:block;">`
+                        : "";
+
+                    postElement.innerHTML = `
+                        <h2>${tituloText}</h2>
+                        <small style="color: #666; display:block; margin-bottom:10px;">
+                            Publicado em: ${dataText}
+                        </small>
+                        ${playerHtml}
+                        <p style="line-height: 1.6;">${conteudoText}</p>
+                        ${imgTag}
+                        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ccc;">
+                    `;
+
+                    container.appendChild(postElement);
+                });
+
+                ativarPlayersAudio(container);
             } catch (error) {
                 console.error("Erro ao renderizar posts:", error);
                 container.innerHTML = "<p style='color: red;'>Erro ao carregar as postagens. Verifique o console (F12) para mais detalhes.</p>";
