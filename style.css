@@ -676,3 +676,108 @@ main {
         max-width: 180px;
     }
 }
+
+/* === PLAYER DE ÁUDIO AUTOMÁTICO POR POSTAGEM === */
+.player-historia-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background-color: #d9ff99;
+    border: 1px solid #b8eb6c;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 14px 0 18px;
+    max-width: 520px;
+    box-shadow: 0 3px 10px rgba(18, 49, 10, 0.08);
+}
+
+.btn-play-historia {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background-color: #12310a;
+    color: #d9ff99;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.btn-play-historia:hover {
+    transform: scale(1.06);
+    background-color: #1c4a10;
+}
+
+.icone-play {
+    font-size: 0.85rem;
+    margin-left: 2px;
+    line-height: 1;
+}
+
+.onda-audio {
+    flex: 1;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    cursor: pointer;
+    padding: 2px 0;
+}
+
+.barra-onda {
+    flex: 1;
+    max-width: 6px;
+    height: var(--h, 60%);
+    background-color: #6f9e33;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.barra-onda.ativa {
+    background-color: #12310a;
+}
+
+.player-historia-box.tocando .barra-onda {
+    background-color: #12310a;
+    animation: pulsarBarra 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes pulsarBarra {
+    0% {
+        transform: scaleY(0.35);
+    }
+    100% {
+        transform: scaleY(1);
+    }
+}
+
+.tempo-audio {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #12310a;
+    min-width: 38px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+    .player-historia-box {
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .btn-play-historia {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+    }
+
+    .onda-audio {
+        height: 28px;
+        gap: 2px;
+    }
+}
