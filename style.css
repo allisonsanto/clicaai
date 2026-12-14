@@ -543,3 +543,136 @@ main {
         font-size: 0.5rem;
     }
 }
+
+/* === ESTILOS DO QUEBRA-CABEÇA DESLIZANTE (4x4) === */
+.controles-puzzle {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.contador-movimentos {
+    font-size: 0.95rem;
+    color: var(--cor-primaria);
+    background-color: #edf2f7;
+    padding: 7px 14px;
+    border-radius: 6px;
+}
+
+.area-puzzle {
+    display: flex;
+    gap: 35px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+/* Grade 4x4 responsiva */
+.tabuleiro-puzzle {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    width: min(100%, 420px);
+    aspect-ratio: 1 / 1;
+    gap: 3px;
+    background-color: #cbd5e0;
+    padding: 5px;
+    border-radius: 12px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
+    user-select: none;
+}
+
+.peca-puzzle {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    background-size: 400% 400%;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.peca-puzzle:hover {
+    transform: scale(0.98);
+    box-shadow: 0 0 0 2px var(--cor-destaque);
+}
+
+.peca-vazia {
+    width: 100%;
+    height: 100%;
+    background-color: #e2e8f0;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.numero-peca {
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    background-color: rgba(30, 58, 95, 0.78);
+    color: #ffffff;
+    font-size: clamp(0.7rem, 2.5vw, 0.85rem);
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.ocultar-numeros .numero-peca {
+    display: none;
+}
+
+/* Painel da Imagem de Referência */
+.referencia-puzzle {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 240px;
+}
+
+.referencia-puzzle h3 {
+    color: var(--cor-primaria);
+    font-size: 1.05rem;
+    border-bottom: 2px solid var(--cor-destaque);
+    padding-bottom: 4px;
+}
+
+.referencia-puzzle img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid #cbd5e0;
+    box-shadow: var(--sombra);
+}
+
+.opcao-numeros {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #4a5568;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .area-puzzle {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .referencia-puzzle {
+        max-width: 100%;
+        width: 100%;
+        align-items: center;
+    }
+
+    .referencia-puzzle img {
+        max-width: 180px;
+    }
+}
