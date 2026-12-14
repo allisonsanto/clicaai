@@ -679,15 +679,15 @@ main {
 
 /* === PLAYER DE ÁUDIO AUTOMÁTICO POR POSTAGEM === */
 .player-historia-box {
-    display: flex;
-    align-items: center;
+    display: flex-end;
+    align-items: cente;
     gap: 14px;
-    background-color: #d9ff99;
+    background-color: transparent;
     border: 1px solid #b8eb6c;
     border-radius: 12px;
     padding: 12px 16px;
     margin: 14px 0 18px;
-    max-width: 520px;
+    max-width: 250px;
     box-shadow: 0 3px 10px rgba(18, 49, 10, 0.08);
 }
 
