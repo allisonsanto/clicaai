@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Óbidos - Mini Jogos</title>
+    <title>Portal Óbidos - Quebra-Cabeça</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,7 +18,8 @@
             <li><a href="historias.html">Mapa de Histórias</a></li>
             <li><a href="cultural.html">Mapa Cultural</a></li>
             <li><a href="livros.html">Mapa de Livros</a></li>
-            <li><a href="jogos.html" class="ativo">Mini Jogos</a></li>
+            <li><a href="jogos.html">Mini Jogos</a></li>
+            <li><a href="quebra-cabeca.html" class="ativo">Quebra-Cabeça</a></li>
             <li><a href="https://form.jotform.com/263365663132053" style="background: red;">Avaliação do Site</a></li>
         </ul>
     </nav>
@@ -29,48 +30,173 @@
                 <img src="img/banner.jpg" alt="Banner Portal Óbidos">
             </header>
 
-<!-- SEÇÃO: QUEBRA-CABEÇA DESLIZANTE 4x4 -->
-<section class="card-secao">
-    <div class="cabecalho-jogo">
-        <h2 class="titulo-secao" style="margin-bottom: 0;">Quebra-Cabeça: Paisagens de Óbidos</h2>
-        <div class="controles-puzzle">
-            <span class="contador-movimentos">Movimentos: <strong id="qtd-movimentos">0</strong></span>
-            <button onclick="iniciarPuzzle()" class="btn-secundario">Embaralhar</button>
-        </div>
-    </div>
-    <p class="subtitulo-jogo">Clique nas peças ao lado do espaço vazio para deslizá-las até recompor a imagem completa.</p>
+            <!-- SEÇÃO: QUEBRA-CABEÇA DESLIZANTE 4x4 -->
+            <section class="card-secao">
+                <div class="cabecalho-jogo">
+                    <h2 class="titulo-secao" style="margin-bottom: 0;">Quebra-Cabeça: Paisagens de Óbidos</h2>
+                    <div class="controles-puzzle">
+                        <span class="contador-movimentos">Movimentos: <strong id="qtd-movimentos">0</strong></span>
+                        <button onclick="iniciarPuzzle()" class="btn-secundario">Embaralhar</button>
+                    </div>
+                </div>
+                <p class="subtitulo-jogo">Clique nas peças ao lado do espaço vazio para deslizá-las até recompor a imagem completa.</p>
 
-    <div class="area-puzzle">
-        <!-- Tabuleiro 4x4 gerado via JS -->
-        <div id="tabuleiro-puzzle" class="tabuleiro-puzzle"></div>
+                <div class="area-puzzle">
+                    <!-- Tabuleiro 4x4 gerado via JS -->
+                    <div id="tabuleiro-puzzle" class="tabuleiro-puzzle"></div>
 
-        <!-- Miniatura de referência para ajudar o jogador -->
-        <div class="referencia-puzzle">
-            <h3>Imagem Original</h3>
-            <img id="img-referencia" src="img/banner.jpg" alt="Imagem de referência do quebra-cabeça">
-            <label class="opcao-numeros">
-                <input type="checkbox" id="mostrar-numeros" onchange="alternarNumeros()" checked>
-                Mostrar numeração nas peças
-            </label>
-        </div>
-    </div>
-</section>
+                    <!-- Miniatura de referência para ajudar o jogador -->
+                    <div class="referencia-puzzle">
+                        <h3>Imagem Original</h3>
+                        <img id="img-referencia" src="img/banner.jpg" alt="Imagem de referência do quebra-cabeça">
+                        <label class="opcao-numeros">
+                            <input type="checkbox" id="mostrar-numeros" onchange="alternarNumeros()" checked>
+                            Mostrar numeração nas peças
+                        </label>
+                    </div>
+                </div>
+            </section>
 
-<!-- Pop-up de Vitória do Quebra-Cabeça -->
-<div id="modal-vitoria-puzzle" class="modal-overlay">
-    <div class="modal-box">
-        <div class="icone-trofeu">🎉</div>
-        <h2>Parabéns!</h2>
-        <p>Você montou a imagem completa em <strong id="movimentos-finais">0</strong> movimentos!</p>
-        <button onclick="fecharModalPuzzle()" class="btn-primario">Jogar Novamente</button>
-    </div>
-</div>
-       
+            <!-- Pop-up de Vitória do Quebra-Cabeça -->
+            <div id="modal-vitoria-puzzle" class="modal-overlay">
+                <div class="modal-box">
+                    <div class="icone-trofeu">🎉</div>
+                    <h2>Parabéns!</h2>
+                    <p>Você montou a imagem completa em <strong id="movimentos-finais">0</strong> movimentos!</p>
+                    <button onclick="fecharModalPuzzle()" class="btn-primario">Jogar Novamente</button>
+                </div>
+            </div>
         </main>
 
         <footer class="rodape">
             <p>&copy; 2026 - Todos os direitos reservados a @Allison Santos e @Marcela Queiroz.</p>
         </footer>
     </div>
+
+    <script>
+        // === LÓGICA DO QUEBRA-CABEÇA DESLIZANTE (15 PEÇAS - 4x4) ===
+        const IMAGEM_PUZZLE = "img/banner.jpg"; // Troque aqui se quiser usar outra foto da pasta img/
+        const TAMANHO = 4;
+
+        let estadoPuzzle = [];
+        let movimentos = 0;
+        let jogoConcluido = false;
+
+        const tabuleiroEl = document.getElementById('tabuleiro-puzzle');
+        const qtdMovimentosEl = document.getElementById('qtd-movimentos');
+        const imgReferenciaEl = document.getElementById('img-referencia');
+
+        imgReferenciaEl.src = IMAGEM_PUZZLE;
+
+        function obterVizinhos(indiceVazio) {
+            const vizinhos = [];
+            const linha = Math.floor(indiceVazio / TAMANHO);
+            const coluna = indiceVazio % TAMANHO;
+
+            if (linha > 0) vizinhos.push(indiceVazio - TAMANHO);
+            if (linha < TAMANHO - 1) vizinhos.push(indiceVazio + TAMANHO);
+            if (coluna > 0) vizinhos.push(indiceVazio - 1);
+            if (coluna < TAMANHO - 1) vizinhos.push(indiceVazio + 1);
+
+            return vizinhos;
+        }
+
+        function iniciarPuzzle() {
+            estadoPuzzle = Array.from({ length: TAMANHO * TAMANHO }, (_, i) => i);
+            movimentos = 0;
+            jogoConcluido = false;
+            qtdMovimentosEl.textContent = movimentos;
+
+            let ultimoVazio = -1;
+            for (let i = 0; i < 160; i++) {
+                const indiceVazio = estadoPuzzle.indexOf(15);
+                const vizinhos = obterVizinhos(indiceVazio).filter(v => v !== ultimoVazio);
+                const escolhido = vizinhos[Math.floor(Math.random() * vizinhos.length)];
+
+                ultimoVazio = indiceVazio;
+                [estadoPuzzle[indiceVazio], estadoPuzzle[escolhido]] = [estadoPuzzle[escolhido], estadoPuzzle[indiceVazio]];
+            }
+
+            renderizarPuzzle();
+        }
+
+        function renderizarPuzzle() {
+            tabuleiroEl.innerHTML = '';
+
+            estadoPuzzle.forEach((valorPeca, posicaoAtual) => {
+                if (valorPeca === 15) {
+                    const vazio = document.createElement('div');
+                    vazio.className = 'peca-vazia';
+                    tabuleiroEl.appendChild(vazio);
+                    return;
+                }
+
+                const peca = document.createElement('div');
+                peca.className = 'peca-puzzle';
+
+                const linhaOriginal = Math.floor(valorPeca / TAMANHO);
+                const colunaOriginal = valorPeca % TAMANHO;
+                const posX = (colunaOriginal * 100) / (TAMANHO - 1);
+                const posY = (linhaOriginal * 100) / (TAMANHO - 1);
+
+                peca.style.backgroundImage = `url('${IMAGEM_PUZZLE}')`;
+                peca.style.backgroundPosition = `${posX}% ${posY}%`;
+
+                const badge = document.createElement('span');
+                badge.className = 'numero-peca';
+                badge.textContent = valorPeca + 1;
+                peca.appendChild(badge);
+
+                peca.onclick = () => moverPeca(posicaoAtual);
+                tabuleiroEl.appendChild(peca);
+            });
+        }
+
+        function moverPeca(posicaoClicada) {
+            if (jogoConcluido) return;
+
+            const indiceVazio = estadoPuzzle.indexOf(15);
+            const vizinhos = obterVizinhos(indiceVazio);
+
+            if (vizinhos.includes(posicaoClicada)) {
+                [estadoPuzzle[indiceVazio], estadoPuzzle[posicaoClicada]] = [estadoPuzzle[posicaoClicada], estadoPuzzle[indiceVazio]];
+                movimentos++;
+                qtdMovimentosEl.textContent = movimentos;
+                renderizarPuzzle();
+                verificarVitoriaPuzzle();
+            }
+        }
+
+        function verificarVitoriaPuzzle() {
+            const venceu = estadoPuzzle.every((valor, indice) => valor === indice);
+
+            if (venceu) {
+                jogoConcluido = true;
+                const vazioEl = tabuleiroEl.querySelector('.peca-vazia');
+                if (vazioEl) {
+                    vazioEl.className = 'peca-puzzle';
+                    vazioEl.style.backgroundImage = `url('${IMAGEM_PUZZLE}')`;
+                    vazioEl.style.backgroundPosition = `100% 100%`;
+                }
+
+                setTimeout(() => {
+                    document.getElementById('movimentos-finais').textContent = movimentos;
+                    document.getElementById('modal-vitoria-puzzle').classList.add('visivel');
+                }, 350);
+            }
+        }
+
+        function alternarNumeros() {
+            const mostrar = document.getElementById('mostrar-numeros').checked;
+            tabuleiroEl.classList.toggle('ocultar-numeros', !mostrar);
+        }
+
+        function fecharModalPuzzle() {
+            document.getElementById('modal-vitoria-puzzle').classList.remove('visivel');
+            iniciarPuzzle();
+        }
+
+        iniciarPuzzle();
+    </script>
 </body>
 </html>
