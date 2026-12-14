@@ -29,6 +29,7 @@ const PostagemSchema = new mongoose.Schema({
     titulo: { type: String, required: true, minlength: 3, maxlength: 120 },
     conteudo: { type: String, required: true, minlength: 10 },
     imagem: { type: String, default: null },
+    audio: { type: String, default: null },
     categoria: { type: String, required: true },
     data_criacao: { type: Date, default: Date.now }
 });
@@ -144,29 +145,29 @@ async function start() {
     res.json({ ok: true });
   });
 
-// =======================================================
-// ROTAS DO PAINEL DE POSTAGENS (MODIFICADA)
-// =======================================================
-app.post('/receber-post', async (req, res) => {
-    try {
-        // Agora a 'imagem' vem diretamente do req.body enviada como string/texto pelo painel
-        const { titulo, conteudo, categoria, imagem } = req.body;
+  // =======================================================
+  // ROTAS DO PAINEL DE POSTAGENS
+  // =======================================================
+  app.post('/receber-post', async (req, res) => {
+      try {
+          const { titulo, conteudo, categoria, imagem, audio } = req.body;
 
-        const novaPostagem = new Postagem({
-            titulo,
-            conteudo,
-            categoria,
-            imagem: imagem // Salva a URL externa diretamente no banco
-        });
+          const novaPostagem = new Postagem({
+              titulo,
+              conteudo,
+              categoria,
+              imagem: imagem || null,
+              audio: audio || null
+          });
 
-        await novaPostagem.save();
-        
-        res.status(200).json({ success: true });
-    } catch (error) {
-        console.error("Erro ao salvar no Mongo:", error);
-        res.status(500).send("Erro interno ao salvar a postagem.");
-    }
-});
+          await novaPostagem.save();
+          
+          res.status(200).json({ success: true });
+      } catch (error) {
+          console.error("Erro ao salvar no Mongo:", error);
+          res.status(500).send("Erro interno ao salvar a postagem.");
+      }
+  });
 
   app.get('/api/postagens/:categoria', async (req, res) => {
       try {
