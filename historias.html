@@ -179,11 +179,15 @@
                         : "";
 
                     postElement.innerHTML = `
-                        <h2>${tituloText}</h2>
-                        <small style="color: #666; display:block; margin-bottom:10px;">
-                            Publicado em: ${dataText}
-                        </small>
-                        ${playerHtml}
+                        <div class="topo-post">
+                            <div class="cabecalho-post">
+                                <h2>${tituloText}</h2>
+                                <small class="data-post">
+                                    Publicado em: ${dataText}
+                                </small>
+                            </div>
+                            ${playerHtml}
+                        </div>
                         <p style="line-height: 1.6;">${conteudoText}</p>
                         ${imgTag}
                         <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ccc;">
