@@ -825,3 +825,18 @@ main {
         max-width: 100%;
     }
 }
+
+/* === TEXTO DAS POSTAGENS JUSTIFICADO === */
+.card-post .texto-post {
+    text-align: justify;
+    text-justify: inter-word;
+    line-height: 1.65;
+    hyphens: auto;
+}
+
+/* Em telas muito pequenas, evita espaçamento exagerado entre palavras */
+@media (max-width: 480px) {
+    .card-post .texto-post {
+        text-align: left;
+    }
+}
