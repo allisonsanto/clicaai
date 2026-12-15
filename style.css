@@ -679,8 +679,8 @@ main {
 
 /* === PLAYER DE ÁUDIO AUTOMÁTICO POR POSTAGEM === */
 .player-historia-box {
-    display: flex;
-    align-items: right;
+    display: flex-start;
+    align-items: center;
     gap: 14px;
     background-color: transparent;
     /* border: 1px solid #b8eb6c; 
