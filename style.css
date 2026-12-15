@@ -781,3 +781,47 @@ main {
         gap: 2px;
     }
 }
+
+/* === TÍTULO E PLAYER NA MESMA LINHA === */
+.topo-post {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+}
+
+.cabecalho-post {
+    flex: 1;
+    min-width: 0;
+}
+
+.cabecalho-post h2 {
+    margin: 0 0 4px 0;
+}
+
+.data-post {
+    color: #666;
+    display: block;
+}
+
+.topo-post .player-historia-box {
+    flex: 0 0 320px;
+    max-width: 320px;
+    margin: 0;
+    padding: 9px 12px;
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .topo-post {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .topo-post .player-historia-box {
+        flex: none;
+        max-width: 100%;
+    }
+}
